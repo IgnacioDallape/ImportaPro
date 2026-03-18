@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ImportaPro — Calculadora de Importación desde 1688</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f5f4f1;
+  --bg-2: #ffffff;
+  --bg-3: #f0eff0;
+  --bg-4: #e8e7e4;
+  --border: rgba(0,0,0,0.08);
+  --border-2: rgba(0,0,0,0.15);
+  --text: #1a1a1a;
+  --text-2: #5c5c5c;
+  --text-3: #9a9a9a;
+  --accent: #1a4f8a;
+  --accent-dim: rgba(26,79,138,0.07);
+  --accent-light: #2563b0;
+  --red: #c0392b;
+  --red-dim: rgba(192,57,43,0.08);
+  --green: #1a7a4a;
+  --green-dim: rgba(26,122,74,0.08);
+  --amber: #b35a00;
+  --amber-dim: rgba(179,90,0,0.08);
+  --sidebar-w: 240px;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --font: 'Inter', sans-serif;
+  --font-head: 'Playfair Display', serif;
+  --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+}
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; font-size: 13.5px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+.app-shell { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar { width: var(--sidebar-w); background: var(--bg-2); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100; box-shadow: var(--shadow); }
+.brand { padding: 1.5rem 1.5rem 1.25rem; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); }
+.brand-icon { width: 36px; height: 36px; border-radius: 8px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; font-family: var(--font-head); flex-shrink: 0; }
+.brand-name { font-family: var(--font-head); font-weight: 700; font-size: 17px; color: var(--text); }
+.brand-sub { font-size: 10.5px; color: var(--text-3); font-weight: 400; }
+.nav { padding: 1rem 0.75rem; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.nav-section { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-3); padding: 12px 10px 6px; font-weight: 600; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: none; background: transparent; color: var(--text-2); border-radius: var(--radius); cursor: pointer; font-family: var(--font); font-size: 13px; font-weight: 500; text-align: left; transition: background 0.12s, color 0.12s; width: 100%; }
+.nav-item:hover { background: var(--bg-3); color: var(--text); }
+.nav-item.active { background: var(--accent-dim); color: var(--accent); }
+.nav-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; background: var(--bg-3); }
+.nav-item.active .nav-icon { background: rgba(26,79,138,0.12); }
+.sidebar-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--border); }
+.tc-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); font-weight: 600; margin-bottom: 6px; }
+.tc-row { display: flex; align-items: center; gap: 8px; }
+.tc-row input { flex: 1; }
+.tc-badge { font-size: 11px; color: var(--green); font-weight: 600; background: var(--green-dim); padding: 3px 7px; border-radius: 4px; white-space: nowrap; }
+
+/* Main */
+.main { margin-left: var(--sidebar-w); flex: 1; padding: 2rem 3rem; }
+
+/* Tabs */
+.tab { display: none; animation: fadeIn 0.18s ease; }
+.tab.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+/* Page header */
+.page-header { margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1.25rem; }
+.page-header h1 { font-family: var(--font-head); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); line-height: 1.2; }
+.page-sub { color: var(--text-3); font-size: 13px; margin-top: 4px; }
+
+/* Grid */
+.grid-2-1 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 1.5rem; align-items: start; }
+.col { display: flex; flex-direction: column; gap: 1.25rem; }
+.form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.full { grid-column: 1 / -1; }
+
+/* Cards */
+.card { background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow); }
+.result-card { border-left: 3px solid var(--accent); }
+.dist-card { border-top: 3px solid var(--green); }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+.card-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-3); font-weight: 600; }
+
+/* Section labels */
+.section-label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-3); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.divider { height: 1px; background: var(--border); margin: 1.25rem 0; }
+
+/* Forms */
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 11.5px; color: var(--text-2); font-weight: 500; display: flex; align-items: center; gap: 5px; }
+.unit { font-size: 10.5px; color: var(--text-3); font-weight: 400; }
+input[type="text"], input[type="number"], select { width: 100%; padding: 9px 11px; background: var(--bg-3); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-family: var(--font); font-size: 13.5px; font-weight: 400; transition: border-color 0.12s, background 0.12s; -webkit-appearance: none; appearance: none; }
+input:hover:not([readonly]), select:hover { border-color: var(--border-2); background: #fff; }
+input:focus, select:focus { outline: none; border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(26,79,138,0.08); }
+input[readonly] { color: var(--text-3); background: var(--bg-4); cursor: default; }
+select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239a9a9a'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 11px center; padding-right: 30px; }
+
+/* Buttons */
+.btn-primary { padding: 9px 20px; background: var(--accent); color: #fff; border: none; border-radius: var(--radius); font-family: var(--font); font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.12s, transform 0.1s; }
+.btn-primary:hover { background: var(--accent-light); }
+.btn-primary:active { transform: scale(0.98); }
+.btn-outline { padding: 8px 16px; background: transparent; color: var(--text-2); border: 1px solid var(--border-2); border-radius: var(--radius); font-family: var(--font); font-size: 13px; font-weight: 500; cursor: pointer; transition: background 0.12s, color 0.12s; }
+.btn-outline:hover { background: var(--bg-3); color: var(--text); }
+.btn-text { background: none; border: none; color: var(--accent); font-family: var(--font); font-size: 12.5px; font-weight: 500; cursor: pointer; padding: 0; }
+.btn-text:hover { color: var(--accent-light); text-decoration: underline; }
+
+/* Big metric */
+.big-metric { padding: 1rem 0 1.25rem; border-bottom: 1px solid var(--border); margin-bottom: 1.25rem; }
+.big-label { font-size: 10.5px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 4px; }
+.big-value { font-family: var(--font-head); font-size: 44px; font-weight: 700; color: var(--accent); letter-spacing: -0.02em; line-height: 1; }
+.big-sub { font-size: 12px; color: var(--text-2); margin-top: 6px; }
+
+/* Breakdown */
+.breakdown { display: flex; flex-direction: column; }
+.bd-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+.bd-row:last-child { border-bottom: none; }
+.bd-label { color: var(--text-2); }
+.bd-val { font-weight: 500; color: var(--text); }
+.bd-total .bd-label { color: var(--text); font-weight: 600; font-size: 13px; }
+.bd-total .bd-val { color: var(--accent); font-weight: 700; font-size: 14px; }
+
+/* Pct bars */
+.pct-bars { display: flex; flex-direction: column; gap: 12px; }
+.pct-row { display: flex; flex-direction: column; gap: 5px; }
+.pct-meta { display: flex; justify-content: space-between; font-size: 11.5px; }
+.pct-meta-label { color: var(--text-2); font-weight: 500; }
+.pct-meta-val { color: var(--text); font-weight: 600; }
+.pct-track { height: 5px; background: var(--bg-4); border-radius: 3px; overflow: hidden; }
+.pct-fill { height: 100%; border-radius: 3px; transition: width 0.45s cubic-bezier(0.4,0,0.2,1); }
+
+/* Channels */
+.channels-table { overflow-x: auto; }
+.ch-head { display: grid; grid-template-columns: 2fr 1.3fr 1fr 1fr 1fr 1.2fr 32px; gap: 10px; padding: 6px 0 10px; border-bottom: 2px solid var(--border); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-3); min-width: 700px; }
+.ch-row { display: grid; grid-template-columns: 2fr 1.3fr 1fr 1fr 1fr 1.2fr 32px; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border); align-items: center; min-width: 700px; }
+.ch-row:last-child { border-bottom: none; }
+.ch-name-input { background: transparent !important; border: none !important; padding: 0 !important; font-size: 13.5px !important; font-weight: 500 !important; width: 100%; color: var(--text) !important; box-shadow: none !important; }
+.ch-name-input:focus { outline: none; border-bottom: 1px solid var(--border-2) !important; }
+
+/* Badges */
+.badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 600; }
+.badge-green { background: var(--green-dim); color: var(--green); }
+.badge-amber { background: var(--amber-dim); color: var(--amber); }
+.badge-red { background: var(--red-dim); color: var(--red); }
+.badge-blue { background: var(--accent-dim); color: var(--accent); }
+
+/* Trader note */
+.trader-note { background: #eef3fb; border: 1px solid rgba(26,79,138,0.15); border-radius: var(--radius); padding: 8px 12px; font-size: 11.5px; color: var(--accent); margin-top: 10px; }
+
+/* Dist panel */
+.dist-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 1.25rem; }
+.dist-metrics { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 1rem; }
+.dist-metric { background: var(--bg-3); border-radius: var(--radius); padding: 12px 14px; }
+.dist-metric.blue { background: var(--accent-dim); border: 1px solid rgba(26,79,138,0.12); }
+.dist-metric.green { background: var(--green-dim); border: 1px solid rgba(26,122,74,0.12); }
+.dist-metric.amber { background: var(--amber-dim); border: 1px solid rgba(179,90,0,0.12); }
+.dm-label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); margin-bottom: 3px; }
+.dm-value { font-size: 16px; font-weight: 700; color: var(--text); }
+.dist-metric.blue .dm-label { color: var(--accent); } .dist-metric.blue .dm-value { color: var(--accent); }
+.dist-metric.green .dm-label { color: var(--green); } .dist-metric.green .dm-value { color: var(--green); }
+.dist-metric.amber .dm-label { color: var(--amber); } .dist-metric.amber .dm-value { color: var(--amber); }
+.dist-bar-outer { display: flex; height: 10px; border-radius: 6px; overflow: hidden; gap: 2px; margin-top: 8px; }
+.dist-segment { height: 100%; border-radius: 3px; transition: flex 0.4s ease; }
+
+/* Products */
+.prod-picker { display: flex; flex-wrap: wrap; gap: 8px; min-height: 44px; }
+.prod-pill {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 14px; border-radius: 8px;
+  border: 1.5px solid var(--border); background: var(--bg-3);
+  cursor: pointer; transition: border-color 0.12s, background 0.12s, box-shadow 0.12s;
+  font-family: var(--font); user-select: none;
+}
+.prod-pill:hover { border-color: var(--border-2); background: #fff; }
+.prod-pill.selected { border-color: var(--accent); background: var(--accent-dim); box-shadow: 0 0 0 3px rgba(26,79,138,0.07); }
+.prod-pill-avatar {
+  width: 30px; height: 30px; border-radius: 6px;
+  background: var(--accent); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-head); font-size: 13px; font-weight: 700; flex-shrink: 0;
+}
+.prod-pill.selected .prod-pill-avatar { background: var(--accent-light); }
+.prod-pill-name { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.2; white-space: nowrap; }
+.prod-pill-meta { font-size: 11px; color: var(--text-3); white-space: nowrap; }
+.prod-pill.selected .prod-pill-name { color: var(--accent); }
+.prod-pill.selected .prod-pill-meta { color: rgba(26,79,138,0.6); }
+.prod-picker-empty { font-size: 12.5px; color: var(--text-3); padding: 10px 0; }
+.products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; }
+.product-card { background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; box-shadow: var(--shadow); }
+.product-card:hover { border-color: rgba(26,79,138,0.3); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.product-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.product-name { font-family: var(--font-head); font-weight: 700; font-size: 16px; color: var(--text); }
+.product-date { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+.product-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.product-metric { background: var(--bg-3); border-radius: var(--radius); padding: 9px 12px; }
+.pm-label { font-size: 10.5px; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
+.pm-value { font-size: 14.5px; font-weight: 600; color: var(--text); }
+.product-actions { display: flex; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+
+/* Empty state */
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 5rem 2rem; color: var(--text-2); text-align: center; }
+.empty-icon { font-size: 40px; color: var(--text-3); }
+
+/* NCM */
+.search-row { display: flex; gap: 10px; margin-bottom: 10px; }
+.search-input { flex: 1; }
+.ncm-grid { display: flex; flex-direction: column; }
+.ncm-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.ncm-row:last-child { border-bottom: none; }
+.ncm-desc { color: var(--text-2); }
+.ncm-result-card { background: var(--bg-3); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 1.25rem; margin-top: 14px; }
+.ncm-main-code { font-family: var(--font-head); font-size: 24px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+.ncm-tags { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+.ncm-alts { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.ncm-alt-label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-bottom: 8px; }
+.ncm-alt-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; font-size: 12.5px; border-bottom: 1px solid var(--border); }
+.ncm-alt-row:last-child { border-bottom: none; }
+.warn-box { background: #fef3cd; border: 1px solid #f5d485; border-radius: var(--radius); padding: 9px 13px; font-size: 11.5px; color: #7a5a00; margin-top: 12px; }
+
+/* Simulator */
+.sim-ch-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.sim-ch-row:last-child { border-bottom: none; }
+.sim-price { font-family: var(--font-head); font-size: 18px; font-weight: 700; color: var(--text); }
+.sens-grid { display: flex; flex-direction: column; }
+.sens-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; align-items: center; }
+.sens-row:first-child { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-3); padding-bottom: 8px; border-bottom: 2px solid var(--border); }
+.sens-row:last-child { border-bottom: none; }
+
+/* Compare */
+.overflow-x { overflow-x: auto; }
+.compare-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 520px; }
+.compare-table th { text-align: left; padding: 9px 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-3); border-bottom: 2px solid var(--border); }
+.compare-table td { padding: 11px 10px; border-bottom: 1px solid var(--border); }
+.compare-table tr:last-child td { border-bottom: none; }
+.compare-table tr:hover td { background: var(--bg-3); }
+
+/* Toast */
+.toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--text); color: #fff; padding: 10px 18px; border-radius: var(--radius); font-size: 13px; font-weight: 500; opacity: 0; transform: translateY(8px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 999; box-shadow: var(--shadow-md); }
+.toast.show { opacity: 1; transform: none; }
+
+/* Currency toggle */
+.currency-toggle { display: flex; gap: 4px; background: var(--bg-3); border-radius: var(--radius); padding: 3px; border: 1px solid var(--border); }
+.ctog-btn { flex: 1; padding: 6px 10px; border: none; border-radius: 4px; background: transparent; color: var(--text-2); font-family: var(--font); font-size: 12.5px; font-weight: 500; cursor: pointer; transition: background 0.12s, color 0.12s; }
+.ctog-btn:hover { color: var(--text); }
+.ctog-btn.active { background: #fff; color: var(--accent); font-weight: 600; box-shadow: var(--shadow); }
+
+/* Photo slots */
+.photo-row { display: flex; gap: 14px; }
+.photo-slot { position: relative; width: 120px; height: 120px; border: 1.5px dashed var(--border-2); border-radius: 8px; cursor: pointer; overflow: hidden; flex-shrink: 0; transition: border-color 0.12s, background 0.12s; display: flex; align-items: center; justify-content: center; }
+.photo-slot:hover { border-color: var(--accent); background: var(--accent-dim); }
+.photo-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.photo-del { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,0.55); border: none; color: #fff; font-size: 13px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 2; }
+.photo-del:hover { background: var(--red); }
+
+/* Link icon button */
+.btn-icon { width: 38px; flex-shrink: 0; padding: 0; background: var(--bg-3); border: 1px solid var(--border); border-radius: var(--radius); color: var(--accent); font-size: 14px; cursor: pointer; transition: background 0.12s; display: flex; align-items: center; justify-content: center; }
+.btn-icon:hover { background: var(--accent-dim); }
+
+/* Misc */
+.hint { font-size: 11.5px; color: var(--text-3); }
+.loading { color: var(--text-2); font-size: 13px; padding: 12px 0; }
+.del-btn { background: none; border: none; color: var(--text-3); cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 4px; border-radius: var(--radius); transition: color 0.1s, background 0.1s; }
+.del-btn:hover { color: var(--red); background: var(--red-dim); }
+.page-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.5rem; }
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg-4); border-radius: 3px; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 1000px) { .grid-2-1 { grid-template-columns: 1fr; } .main { padding: 1.5rem 1.5rem; } }
+@media (max-width: 680px) { .sidebar { display: none; } .main { margin-left: 0; padding: 1rem; } .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; } .dist-metrics { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">I</div>
+      <div>
+        <div class="brand-name">ImportaPro</div>
+        <div class="brand-sub">Calculadora 1688 → Argentina</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">Herramientas</div>
+      <button class="nav-item active" data-tab="calc"><span class="nav-icon">⊞</span><span>Calculadora</span></button>
+      <button class="nav-item" data-tab="products"><span class="nav-icon">◧</span><span>Mis productos</span></button>
+      <button class="nav-item" data-tab="ncm"><span class="nav-icon">⊕</span><span>NCM / Aranceles</span></button>
+      <button class="nav-item" data-tab="simulator"><span class="nav-icon">⊙</span><span>Simulador de precio</span></button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="tc-label">Tipo de cambio</div>
+      <div class="tc-row">
+        <input type="number" id="global-tc" value="1450" min="1">
+        <span class="tc-badge">USD/ARS</span>
+      </div>
+      <div style="margin-top:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+          <span class="tc-label" style="margin:0">API Key Anthropic</span>
+          <span id="apikey-status" style="font-size:10px"></span>
+        </div>
+        <div style="display:flex;gap:5px">
+          <input type="password" id="apikey-input" placeholder="sk-ant-..." style="flex:1;font-size:11px;padding:6px 8px" oninput="saveApiKey()">
+          <button class="btn-icon" onclick="toggleApiKeyVisibility()" id="apikey-eye" title="Mostrar/ocultar" style="font-size:12px">👁</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- TAB CALCULADORA -->
+    <section id="tab-calc" class="tab active">
+      <div class="page-header">
+        <h1>Calculadora de costos</h1>
+        <p class="page-sub">Costo real de importar desde 1688 a Argentina, incluyendo impuestos, logística y trader</p>
+      </div>
+
+      <div class="grid-2-1">
+        <div class="col">
+
+          <div class="card">
+            <div class="card-header"><span class="card-title">Datos del producto</span></div>
+            <div class="form-grid-2">
+              <div class="field full"><label>Nombre del producto</label><input type="text" id="p-nombre" value="Alfombra cocina"></div>
+
+              <!-- Currency mode toggle -->
+              <div class="field full">
+                <label>Moneda del precio de compra</label>
+                <div class="currency-toggle">
+                  <button class="ctog-btn active" id="ctog-cny" onclick="setCurrencyMode('cny')">Yuan (CNY)</button>
+                  <button class="ctog-btn" id="ctog-usd" onclick="setCurrencyMode('usd')">Dólar (USD)</button>
+                  <button class="ctog-btn" id="ctog-ars" onclick="setCurrencyMode('ars')">Pesos (ARS)</button>
+                </div>
+              </div>
+
+              <!-- CNY mode -->
+              <div class="field" id="input-cny-row">
+                <label>Precio 1688 <span class="unit">CNY / unidad</span></label>
+                <input type="number" id="p-fob-cny" value="27.5" step="0.1" min="0">
+              </div>
+              <!-- ARS mode -->
+              <div class="field" id="input-ars-row" style="display:none">
+                <label>Precio de compra <span class="unit">ARS / unidad</span></label>
+                <input type="number" id="p-fob-ars" value="0" step="100" min="0">
+              </div>
+              <!-- USD always shown as readonly result -->
+              <div class="field">
+                <label>Equivalente <span class="unit">USD / unidad</span></label>
+                <input type="number" id="p-fob" value="3.80" step="0.01" min="0" readonly>
+              </div>
+
+              <div class="field"><label>Cantidad <span class="unit">unidades</span></label><input type="number" id="p-qty" value="100" min="1"></div>
+
+              <!-- Rates row — changes based on mode -->
+              <div class="field" id="rate-cny-usd-row">
+                <label>Cotización CNY → USD</label>
+                <input type="number" id="p-cny" value="0.138" step="0.001" min="0">
+              </div>
+              <div class="field" id="rate-ars-usd-row" style="display:none">
+                <label>Cotización ARS → USD <span class="unit">ref. por defecto $1.450</span></label>
+                <input type="number" id="p-ars-tc" value="1450" step="10" min="1">
+              </div>
+            </div>
+
+            <!-- Links y fotos de referencia -->
+            <div class="divider"></div>
+            <div class="section-label">Referencias de precio</div>
+            <div class="form-grid-2">
+              <div class="field">
+                <label>Link en 1688 <span class="unit">para comparar en origen</span></label>
+                <div style="display:flex;gap:6px">
+                  <input type="url" id="p-link-1688" placeholder="https://detail.1688.com/..." style="flex:1">
+                  <button class="btn-icon" onclick="openLink('p-link-1688')" title="Abrir">↗</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Link en Mercado Libre <span class="unit">para comparar precio local</span></label>
+                <div style="display:flex;gap:6px">
+                  <input type="url" id="p-link-ml" placeholder="https://articulo.mercadolibre.com.ar/..." style="flex:1">
+                  <button class="btn-icon" onclick="openLink('p-link-ml')" title="Abrir">↗</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="section-label">Fotos de referencia <span class="unit" style="text-transform:none;letter-spacing:0">(máx. 2)</span></div>
+            <div class="photo-row">
+              <div class="photo-slot" id="photo-slot-0" onclick="document.getElementById('photo-input-0').click()">
+                <div class="photo-placeholder" id="photo-ph-0">
+                  <span style="font-size:22px;color:var(--text-3)">+</span>
+                  <span style="font-size:11px;color:var(--text-3);margin-top:4px">Foto 1688</span>
+                </div>
+                <img id="photo-img-0" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:6px">
+                <button class="photo-del" id="photo-del-0" style="display:none" onclick="event.stopPropagation();clearPhoto(0)">×</button>
+              </div>
+              <div class="photo-slot" id="photo-slot-1" onclick="document.getElementById('photo-input-1').click()">
+                <div class="photo-placeholder" id="photo-ph-1">
+                  <span style="font-size:22px;color:var(--text-3)">+</span>
+                  <span style="font-size:11px;color:var(--text-3);margin-top:4px">Foto ML</span>
+                </div>
+                <img id="photo-img-1" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:6px">
+                <button class="photo-del" id="photo-del-1" style="display:none" onclick="event.stopPropagation();clearPhoto(1)">×</button>
+              </div>
+              <input type="file" id="photo-input-0" accept="image/*" style="display:none" onchange="loadPhoto(0,this)">
+              <input type="file" id="photo-input-1" accept="image/*" style="display:none" onchange="loadPhoto(1,this)">
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Logística e importación</span>
+              <button class="btn-text" onclick="openNcmFromCalc()">Buscar NCM →</button>
+            </div>
+
+            <div class="section-label">Flete, seguro y aduana</div>
+            <div class="form-grid-3">
+              <div class="field"><label>Flete total <span class="unit">USD</span></label><input type="number" id="p-flete" value="500" min="0"></div>
+              <div class="field"><label>Seguro <span class="unit">%</span></label><input type="number" id="p-seguro-pct" value="1" step="0.1" min="0"></div>
+              <div class="field"><label>Aduana + transp. interno <span class="unit">USD total</span></label><input type="number" id="p-aduana" value="3000" min="0"></div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="section-label">Comisión trader China</div>
+            <div class="form-grid-2">
+              <div class="field">
+                <label>Comisión trader <span class="unit">% sobre FOB</span></label>
+                <input type="number" id="p-trader-pct" value="6" step="0.5" min="0" max="20">
+              </div>
+              <div class="field">
+                <label>Total comisión trader <span class="unit">USD (lote completo)</span></label>
+                <input type="number" id="p-trader-usd" readonly>
+              </div>
+            </div>
+            <div class="trader-note">El trader gestiona fabricantes, logística y despacho en origen. Rango habitual: 4 % – 8 % del valor FOB.</div>
+
+            <div class="divider"></div>
+            <div class="section-label">Aranceles Argentina</div>
+            <div class="form-grid-3">
+              <div class="field"><label>Derecho de importación</label><select id="p-di"><option value="0">0% — Exento</option><option value="6">6%</option><option value="12">12%</option><option value="18">18%</option><option value="20" selected>20%</option><option value="25">25%</option><option value="35">35%</option></select></div>
+              <div class="field"><label>IVA importación</label><select id="p-iva-imp"><option value="10.5">10.5%</option><option value="21" selected>21%</option></select></div>
+              <div class="field"><label>Tasa estadística</label><select id="p-te"><option value="0">0%</option><option value="3" selected>3%</option></select></div>
+            </div>
+          </div>
+
+        </div><!-- /left col -->
+
+        <div class="col">
+          <div class="card result-card">
+            <div class="card-header"><span class="card-title">Resultado</span></div>
+            <div class="big-metric">
+              <div class="big-label">Costo unitario total</div>
+              <div class="big-value" id="res-costo-ars">$0</div>
+              <div class="big-sub" id="res-costo-usd">U$S 0</div>
+            </div>
+            <div class="breakdown" id="breakdown"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Composición del costo</span></div>
+            <div class="pct-bars" id="pct-bars"></div>
+          </div>
+        </div>
+      </div><!-- /grid -->
+
+      <!-- Canales -->
+      <div class="card" style="margin-top:1.5rem">
+        <div class="card-header">
+          <span class="card-title">Canales de venta</span>
+          <button class="btn-outline" onclick="addCanal()">+ Agregar canal</button>
+        </div>
+        <div class="channels-table">
+          <div class="ch-head"><span>Canal</span><span>Precio venta (ARS)</span><span>Comisión %</span><span>Cuotas (ARS)</span><span>Margen s/costo</span><span>Ganancia / u</span><span></span></div>
+          <div id="canales-list"></div>
+        </div>
+      </div>
+
+      <!-- Distribución de ganancias -->
+      <div class="card dist-card" style="margin-top:1.5rem">
+        <div class="card-header"><span class="card-title">Distribución de la ganancia por venta</span></div>
+        <p class="hint" style="margin-bottom:1.25rem">Definí cómo distribuir la ganancia neta una vez consumada la venta. El porcentaje restante queda como capital disponible.</p>
+        <div class="dist-controls">
+          <div class="field">
+            <label>Reinversión en mercadería <span class="unit">% de la ganancia neta</span></label>
+            <input type="number" id="dist-reinversion" value="40" min="0" max="100" step="5">
+          </div>
+          <div class="field">
+            <label>Retiro personal (ganancia) <span class="unit">% de la ganancia neta</span></label>
+            <input type="number" id="dist-ganancia" value="40" min="0" max="100" step="5">
+          </div>
+        </div>
+        <div class="dist-metrics" id="dist-metrics"></div>
+        <div style="font-size:12px;color:var(--text-3);margin-bottom:10px" id="dist-total-line"></div>
+        <div class="hint" style="margin-bottom:6px">Distribución visual por unidad</div>
+        <div class="dist-bar-outer" id="dist-bar"></div>
+        <div id="dist-bar-legend" style="display:flex;gap:16px;margin-top:8px;flex-wrap:wrap"></div>
+      </div>
+
+      <div class="page-actions">
+        <button class="btn-primary" onclick="guardarProducto()">Guardar producto</button>
+        <button class="btn-outline" onclick="exportarCSV()">Exportar CSV</button>
+      </div>
+    </section>
+
+    <!-- TAB PRODUCTOS -->
+    <section id="tab-products" class="tab">
+      <div class="page-header"><h1>Mis productos</h1><p class="page-sub">Historial de productos calculados y comparación de márgenes</p></div>
+      <div id="products-list" class="products-grid"></div>
+      <div id="no-products" class="empty-state" style="display:none">
+        <div class="empty-icon">◧</div>
+        <p style="font-size:14px;font-weight:500">No hay productos guardados todavía</p>
+        <p style="font-size:13px;color:var(--text-3)">Calculá un producto y guardalo para verlo acá.</p>
+        <button class="btn-primary" onclick="switchTab('calc')" style="margin-top:8px">Ir a calculadora</button>
+      </div>
+      <div id="compare-section" style="display:none;margin-top:2rem">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Comparación de productos</span></div>
+          <div class="overflow-x"><table class="compare-table" id="compare-table"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB NCM -->
+    <section id="tab-ncm" class="tab">
+      <div class="page-header"><h1>NCM y Aranceles</h1><p class="page-sub">Buscá el código NCM por nombre de producto y conocé los aranceles que aplican en Argentina</p></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Búsqueda de NCM</span></div>
+        <div class="search-row">
+          <input type="text" id="ncm-query" placeholder="Ej: alfombra antideslizante, zapatilla, auriculares, juguete..." class="search-input" onkeydown="if(event.key==='Enter')buscarNcm()">
+          <button class="btn-primary" onclick="buscarNcm()">Buscar</button>
+        </div>
+        <p class="hint">Búsqueda local por palabras clave. Verificá siempre en el SIM de AFIP antes de importar.</p>
+        <div id="ncm-result"></div>
+      </div>
+      <div class="card" style="margin-top:1.25rem">
+        <div class="card-header"><span class="card-title">NCM más frecuentes</span></div>
+        <div class="ncm-grid" id="ncm-frecuentes"></div>
+      </div>
+    </section>
+
+    <!-- TAB SIMULADOR -->
+    <section id="tab-simulator" class="tab">
+      <div class="page-header"><h1>Simulador de precio de venta</h1><p class="page-sub">¿A qué precio tenés que vender para alcanzar tu margen objetivo?</p></div>
+      <div class="grid-2-1">
+        <div class="col">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Parámetros</span></div>
+            <div class="form-grid-2">
+              <div class="field full">
+                <label>Producto <span class="unit">seleccioná para cargar el costo automáticamente</span></label>
+                <div class="prod-picker" id="sim-prod-picker">
+                  <div class="prod-picker-empty" id="sim-prod-empty">No hay productos guardados aún.</div>
+                </div>
+              </div>
+              <div class="field full"><label>Costo unitario <span class="unit">ARS</span></label><input type="number" id="sim-costo" value="9247" min="0"></div>
+              <div class="field"><label>Margen objetivo post-IIGG <span class="unit">%</span></label><input type="number" id="sim-margen" value="30" min="0" max="500"></div>
+              <div class="field"><label>IVA ventas</label><select id="sim-iva"><option value="10.5">10.5%</option><option value="21" selected>21%</option></select></div>
+              <div class="field"><label>IIBB <span class="unit">%</span></label><input type="number" id="sim-iibb" value="3" step="0.5" min="0"></div>
+              <div class="field full"><label>IIGG <span class="unit">% — 35% SA/SRL · 0% Monotributo</span></label><input type="number" id="sim-iigg" value="35" min="0" max="35"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card result-card">
+            <div class="card-header"><span class="card-title">Precio sugerido por canal</span></div>
+            <div id="sim-result"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:1.5rem">
+        <div class="card-header"><span class="card-title">Análisis de sensibilidad</span></div>
+        <p class="hint" style="margin-bottom:1.25rem">Margen bruto según variación del precio (asume ML 13% de comisión)</p>
+        <div id="sensibilidad-table" class="sens-grid"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+
+
+const NCM_FRECUENTES = [
+  {code:'5703.20',desc:'Alfombras de nylon tufted',di:20,badge:'amber'},
+  {code:'5703.90',desc:'Alfombras otras fibras tufted',di:20,badge:'amber'},
+  {code:'6302.91',desc:'Ropa de cama algodón',di:18,badge:'amber'},
+  {code:'3924.90',desc:'Artículos del hogar plástico',di:12,badge:'green'},
+  {code:'8516.60',desc:'Hornos microondas',di:0,badge:'green'},
+  {code:'6404.19',desc:'Calzado suela goma / cuero',di:35,badge:'red'},
+  {code:'8471.30',desc:'Computadoras portátiles',di:0,badge:'green'},
+  {code:'9503.00',desc:'Juguetes y juegos',di:20,badge:'amber'},
+  {code:'6110.20',desc:'Sweaters y pulóveres algodón',di:35,badge:'red'},
+  {code:'8518.30',desc:'Auriculares y headphones',di:20,badge:'amber'},
+  {code:'4202.92',desc:'Mochilas y bolsos textil',di:35,badge:'red'},
+  {code:'6911.10',desc:'Vajilla de porcelana',di:20,badge:'amber'},
+];
+
+let canales = [
+  {nombre:'Mercado Libre',comision:13,cuotas:0,precio:32000},
+  {nombre:'Tienda propia',comision:3,cuotas:0,precio:28000},
+  {nombre:'Instagram / WhatsApp',comision:0,cuotas:0,precio:26000},
+];
+let savedProducts = JSON.parse(localStorage.getItem('importapro-products')||'[]');
+
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+  renderNcmFrecuentes();
+  populateSimProductSelect();
+  // Restore API key
+  const storedKey = getApiKey();
+  if(storedKey) document.getElementById('apikey-input').value = storedKey;
+  updateApiKeyStatus();
+  const calcIds=['p-nombre','p-fob','p-fob-cny','p-fob-ars','p-qty','p-cny','p-ars-tc','p-flete','p-seguro-pct','p-aduana','p-trader-pct','p-di','p-iva-imp','p-te','global-tc'];
+  calcIds.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.addEventListener('input',()=>{
+      if(id==='p-fob-cny'||id==='p-cny'||id==='p-fob-ars'||id==='p-ars-tc') syncCny();
+      calc();
+    });
+  });
+  ['sim-costo','sim-margen','sim-iva','sim-iibb','sim-iigg'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',simCalc);});
+  ['dist-reinversion','dist-ganancia'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',()=>calcDist());});
+  syncCny();
+  calc();
+});
+
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  const t=document.getElementById('tab-'+tab); if(t)t.classList.add('active');
+  const b=document.querySelector(`.nav-item[data-tab="${tab}"]`); if(b)b.classList.add('active');
+  if(tab==='products')renderProducts();
+  if(tab==='simulator'){populateSimProductSelect();simCalc();}
+}
+
+let simSelectedProduct = null;
+
+function populateSimProductSelect(){
+  const picker = document.getElementById('sim-prod-picker');
+  const emptyEl = document.getElementById('sim-prod-empty');
+  if(!picker) return;
+  if(savedProducts.length === 0){
+    picker.innerHTML = '<div class="prod-picker-empty">No hay productos guardados aún.</div>';
+    return;
+  }
+  picker.innerHTML = savedProducts.map((p, i) => {
+    const initial = p.nombre.charAt(0).toUpperCase();
+    const isSelected = simSelectedProduct === i;
+    return `<div class="prod-pill${isSelected?' selected':''}" onclick="simSelectPill(${i})">
+      <div class="prod-pill-avatar">${initial}</div>
+      <div>
+        <div class="prod-pill-name">${p.nombre}</div>
+        <div class="prod-pill-meta">${ars(p.costoARS)}/u · ${p.qty} u</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function simSelectPill(idx){
+  simSelectedProduct = (simSelectedProduct === idx) ? null : idx;
+  populateSimProductSelect();
+  if(simSelectedProduct !== null){
+    const p = savedProducts[simSelectedProduct];
+    document.getElementById('sim-costo').value = p.costoARS;
+  }
+  simCalc();
+}
+
+function simLoadProduct(){ /* legacy stub — replaced by simSelectPill */ }
+
+let currencyMode = 'cny'; // 'cny' | 'usd' | 'ars'
+let photoData = [null, null];
+
+function setCurrencyMode(mode){
+  currencyMode = mode;
+  ['cny','usd','ars'].forEach(m => document.getElementById('ctog-'+m).classList.toggle('active', m===mode));
+  document.getElementById('input-cny-row').style.display   = mode==='cny' ? '' : 'none';
+  document.getElementById('input-ars-row').style.display   = mode==='ars' ? '' : 'none';
+  document.getElementById('rate-cny-usd-row').style.display = mode==='cny' ? '' : 'none';
+  document.getElementById('rate-ars-usd-row').style.display = mode==='ars' ? '' : 'none';
+  const fobEl = document.getElementById('p-fob');
+  fobEl.readOnly = mode !== 'usd';
+  fobEl.style.color = mode === 'usd' ? 'var(--text)' : 'var(--text-3)';
+  syncCny();
+  calc();
+}
+
+function syncCny(){
+  if(currencyMode==='cny'){
+    const cny  = parseFloat(v('p-fob-cny'))||0;
+    const rate = parseFloat(v('p-cny'))||0.138;
+    document.getElementById('p-fob').value = +(cny*rate).toFixed(3);
+  } else if(currencyMode==='ars'){
+    const arsVal = parseFloat(v('p-fob-ars'))||0;
+    const tc     = parseFloat(v('p-ars-tc'))||1450;
+    document.getElementById('p-fob').value = +(arsVal/tc).toFixed(3);
+  }
+  // usd mode: user types directly into p-fob
+}
+
+function syncFobToCny(){
+  if(currencyMode!=='usd') return;
+  // nothing to back-sync in USD mode
+}
+
+function openLink(inputId){
+  const url = document.getElementById(inputId)?.value?.trim();
+  if(url) window.open(url, '_blank');
+  else toast('Ingresá un link primero');
+}
+
+function loadPhoto(idx, input){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    photoData[idx] = e.target.result;
+    document.getElementById(`photo-img-${idx}`).src = e.target.result;
+    document.getElementById(`photo-img-${idx}`).style.display = 'block';
+    document.getElementById(`photo-ph-${idx}`).style.display = 'none';
+    document.getElementById(`photo-del-${idx}`).style.display = 'flex';
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearPhoto(idx){
+  photoData[idx] = null;
+  document.getElementById(`photo-img-${idx}`).style.display = 'none';
+  document.getElementById(`photo-ph-${idx}`).style.display = 'flex';
+  document.getElementById(`photo-del-${idx}`).style.display = 'none';
+  document.getElementById(`photo-input-${idx}`).value = '';
+}
+
+function getInputs(){return{fob:parseFloat(v('p-fob'))||0,qty:parseInt(v('p-qty'))||1,flete:parseFloat(v('p-flete'))||0,seguroPct:parseFloat(v('p-seguro-pct'))||0,aduana:parseFloat(v('p-aduana'))||0,traderPct:parseFloat(v('p-trader-pct'))||0,di:parseFloat(v('p-di'))||0,ivaImp:parseFloat(v('p-iva-imp'))||21,te:parseFloat(v('p-te'))||0,tc:parseFloat(v('global-tc'))||1050,cny:parseFloat(v('p-cny'))||0.138};}
+
+function calcCostos(d=getInputs()){
+  const fleteUnit=d.flete/d.qty;
+  const seguroUnit=d.fob*d.seguroPct/100;
+  const traderUnit=d.fob*d.traderPct/100;
+  const cif=d.fob+fleteUnit+seguroUnit;
+  const diUnit=cif*d.di/100;
+  const ivaUnit=(cif+diUnit)*d.ivaImp/100;
+  const teUnit=cif*d.te/100;
+  const aduanaUnit=d.aduana/d.qty;
+  const costoUSD=cif+diUnit+ivaUnit+teUnit+aduanaUnit+traderUnit;
+  const costoARS=costoUSD*d.tc;
+  return{...d,fleteUnit,seguroUnit,traderUnit,cif,diUnit,ivaUnit,teUnit,aduanaUnit,costoUSD,costoARS};
+}
+
+function calc(){
+  const c=calcCostos();
+  document.getElementById('p-trader-usd').value=rd(c.traderUnit*c.qty,2);
+  renderResult(c);
+  renderCanales(c.costoARS);
+  calcDist(c);
+  const simEl=document.getElementById('sim-costo');
+  if(simEl)simEl.value=Math.round(c.costoARS);
+}
+
+function renderResult(c){
+  document.getElementById('res-costo-ars').textContent=ars(c.costoARS);
+  document.getElementById('res-costo-usd').textContent=`U$S ${rd(c.costoUSD,2)} · ${c.qty} u = ${ars(c.costoARS*c.qty)} total`;
+  const rows=[
+    ['Valor FOB (1688)',`U$S ${rd(c.fob,3)}`],
+    ['Flete prorrateado',`U$S ${rd(c.fleteUnit,2)}`],
+    [`Seguro (${c.seguroPct}%)`,`U$S ${rd(c.seguroUnit,3)}`],
+    ['Valor CIF',`U$S ${rd(c.cif,2)}`],
+    [`Comisión trader (${c.traderPct}%)`,ars(c.traderUnit*c.tc)],
+    [`D.I. (${c.di}%)`,ars(c.diUnit*c.tc)],
+    [`IVA imp. (${c.ivaImp}%)`,ars(c.ivaUnit*c.tc)],
+    [`Tasa estadística (${c.te}%)`,ars(c.teUnit*c.tc)],
+    ['Aduana + transp. interno',ars(c.aduanaUnit*c.tc)],
+  ];
+  document.getElementById('breakdown').innerHTML=
+    rows.map(([l,val])=>`<div class="bd-row"><span class="bd-label">${l}</span><span class="bd-val">${val}</span></div>`).join('')+
+    `<div class="bd-row bd-total"><span class="bd-label">Costo unitario total</span><span class="bd-val">${ars(c.costoARS)}</span></div>`;
+  const tot=c.costoUSD||1;
+  document.getElementById('pct-bars').innerHTML=[
+    {label:'Producto (FOB)',pct:c.fob/tot*100,color:'#1a4f8a'},
+    {label:'Logística y flete',pct:(c.fleteUnit+c.seguroUnit+c.aduanaUnit)/tot*100,color:'#4a8ac4'},
+    {label:`Trader (${c.traderPct}%)`,pct:c.traderUnit/tot*100,color:'#7ba3d4'},
+    {label:'Impuestos (DI+IVA+TE)',pct:(c.diUnit+c.ivaUnit+c.teUnit)/tot*100,color:'#c0392b'},
+  ].map(b=>`<div class="pct-row">
+    <div class="pct-meta"><span class="pct-meta-label">${b.label}</span><span class="pct-meta-val">${rd(b.pct,1)}%</span></div>
+    <div class="pct-track"><div class="pct-fill" style="width:${Math.min(b.pct,100)}%;background:${b.color}"></div></div>
+  </div>`).join('');
+}
+
+let calcTimer = null;
+function debouncedCalc(){ clearTimeout(calcTimer); calcTimer = setTimeout(calcOnlyResults, 300); }
+
+function calcOnlyResults(){
+  const c = calcCostos();
+  document.getElementById('p-trader-usd').value = rd(c.traderUnit * c.qty, 2);
+  renderResult(c);
+  // Only update the badge/ganancia cells, not the whole table
+  canales.forEach((canal, i) => {
+    const precio   = canal.precio || 0;
+    const comision = precio * (canal.comision || 0) / 100;
+    const neto     = precio - comision - (canal.cuotas || 0);
+    const ganancia = neto - c.costoARS;
+    const margen   = c.costoARS > 0 ? Math.round(ganancia / c.costoARS * 100) : 0;
+    const badge    = margen >= 50 ? 'green' : margen >= 20 ? 'amber' : 'red';
+    const badgeEl  = document.getElementById(`ch-badge-${i}`);
+    const ganEl    = document.getElementById(`ch-gan-${i}`);
+    if (badgeEl) badgeEl.innerHTML = `<span class="badge badge-${badge}">${margen}%</span>`;
+    if (ganEl)   { ganEl.textContent = ars(ganancia); ganEl.style.color = ganancia >= 0 ? 'var(--green)' : 'var(--red)'; }
+  });
+  calcDist(c);
+  const simEl = document.getElementById('sim-costo');
+  if (simEl) simEl.value = Math.round(c.costoARS);
+}
+
+function renderCanales(costo){
+  const inp=`style="width:100%;padding:7px 9px;background:var(--bg-3);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--font);font-size:13px"`;
+  document.getElementById('canales-list').innerHTML=canales.map((canal,i)=>{
+    const precio=canal.precio||0;
+    const comision=precio*(canal.comision||0)/100;
+    const neto=precio-comision-(canal.cuotas||0);
+    const ganancia=neto-costo;
+    const margen=costo>0?Math.round(ganancia/costo*100):0;
+    const badge=margen>=50?'green':margen>=20?'amber':'red';
+    return `<div class="ch-row">
+      <input class="ch-name-input" value="${canal.nombre}" oninput="canales[${i}].nombre=this.value">
+      <input type="number" value="${precio}" id="ch-precio-${i}" ${inp}
+        onchange="canales[${i}].precio=+this.value;renderCanales(calcCostos().costoARS);calcOnlyResults()"
+        oninput="canales[${i}].precio=+this.value;debouncedCalc()">
+      <input type="number" value="${canal.comision}" step="0.5" id="ch-com-${i}" ${inp}
+        onchange="canales[${i}].comision=+this.value;renderCanales(calcCostos().costoARS);calcOnlyResults()"
+        oninput="canales[${i}].comision=+this.value;debouncedCalc()">
+      <input type="number" value="${canal.cuotas||0}" id="ch-cuotas-${i}" ${inp}
+        onchange="canales[${i}].cuotas=+this.value;renderCanales(calcCostos().costoARS);calcOnlyResults()"
+        oninput="canales[${i}].cuotas=+this.value;debouncedCalc()">
+      <span id="ch-badge-${i}"><span class="badge badge-${badge}">${margen}%</span></span>
+      <span id="ch-gan-${i}" style="font-weight:600;font-size:13.5px;color:${ganancia>=0?'var(--green)':'var(--red)'}">${ars(ganancia)}</span>
+      <button class="del-btn" onclick="removeCanal(${i})">×</button>
+    </div>`;
+  }).join('');
+}
+
+function addCanal(){canales.push({nombre:'Nuevo canal',comision:0,cuotas:0,precio:0});calc();}
+function removeCanal(i){canales.splice(i,1);calc();}
+
+function calcDist(c){
+  if(!c||c.costoARS===undefined)c=calcCostos();
+  const reinvPct=Math.min(100,Math.max(0,parseFloat(v('dist-reinversion'))||40));
+  const ganPct=Math.min(100,Math.max(0,parseFloat(v('dist-ganancia'))||40));
+  const libre=Math.max(0,100-reinvPct-ganPct);
+
+  // Find ML and Tienda propia channels
+  const mlCh  = canales.find(ch=>ch.nombre.toLowerCase().includes('mercado')) || canales[0];
+  const tpCh  = canales.find(ch=>ch.nombre.toLowerCase().includes('tienda'))  || canales[1];
+
+  function chanGan(ch){
+    if(!ch||!ch.precio)return 0;
+    const com=ch.precio*(ch.comision||0)/100;
+    const neto=ch.precio-com-(ch.cuotas||0);
+    return Math.max(0,neto-c.costoARS);
+  }
+
+  const ganML = chanGan(mlCh);
+  const ganTP = chanGan(tpCh);
+
+  function distBlock(ganNeta, label, accentColor){
+    const reinvARS=ganNeta*reinvPct/100;
+    const ganARS=ganNeta*ganPct/100;
+    const libreARS=ganNeta*libre/100;
+    return `<div style="background:var(--bg-3);border-radius:var(--radius-lg);padding:14px 16px;border:1px solid var(--border)">
+      <div style="font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:${accentColor};margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)">${label}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px">
+        <div><div class="dm-label">Ganancia neta</div><div style="font-size:15px;font-weight:700;color:var(--text)">${ars(ganNeta)}</div></div>
+        <div style="background:var(--accent-dim);border-radius:var(--radius);padding:8px 10px"><div class="dm-label" style="color:var(--accent)">Reinversión ${reinvPct}%</div><div style="font-size:14px;font-weight:700;color:var(--accent)">${ars(reinvARS)}</div></div>
+        <div style="background:var(--green-dim);border-radius:var(--radius);padding:8px 10px"><div class="dm-label" style="color:var(--green)">Retiro ${ganPct}%</div><div style="font-size:14px;font-weight:700;color:var(--green)">${ars(ganARS)}</div></div>
+        <div style="background:var(--amber-dim);border-radius:var(--radius);padding:8px 10px"><div class="dm-label" style="color:var(--amber)">Disponible ${rd(libre,1)}%</div><div style="font-size:14px;font-weight:700;color:var(--amber)">${ars(libreARS)}</div></div>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-3)">Por ${c.qty} u: reinversión <strong style="color:var(--text-2)">${ars(reinvARS*c.qty)}</strong> · retiro personal <strong style="color:var(--text-2)">${ars(ganARS*c.qty)}</strong> · disponible <strong style="color:var(--text-2)">${ars(libreARS*c.qty)}</strong></div>
+      <div style="display:flex;height:8px;border-radius:5px;overflow:hidden;gap:2px;margin-top:10px">
+        <div style="flex:${reinvPct||0.5};background:var(--accent);border-radius:3px;transition:flex 0.4s"></div>
+        <div style="flex:${ganPct||0.5};background:var(--green);border-radius:3px;transition:flex 0.4s"></div>
+        <div style="flex:${Math.max(libre,0.5)};background:var(--amber);border-radius:3px;transition:flex 0.4s"></div>
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('dist-metrics').innerHTML=
+    distBlock(ganML, mlCh ? mlCh.nombre : 'Mercado Libre', 'var(--accent)') +
+    '<div style="height:10px"></div>' +
+    distBlock(ganTP, tpCh ? tpCh.nombre : 'Tienda propia', 'var(--green)');
+
+  document.getElementById('dist-total-line').textContent='';
+
+  // Shared legend below
+  document.getElementById('dist-bar').innerHTML='';
+  document.getElementById('dist-bar-legend').innerHTML=[
+    ['var(--accent)',`Reinversión ${reinvPct}%`],
+    ['var(--green)',`Retiro personal ${ganPct}%`],
+    ['var(--amber)',`Disponible ${rd(libre,1)}%`],
+  ].map(([col,lbl])=>`<div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-2)"><div style="width:10px;height:10px;border-radius:2px;background:${col};flex-shrink:0"></div>${lbl}</div>`).join('');
+}
+
+function guardarProducto(){
+  const c=calcCostos();
+  const nombre=v('p-nombre')||'Producto';
+  const prod={
+    id:Date.now(), nombre,
+    fob:c.fob, qty:c.qty,
+    costoARS:Math.round(c.costoARS), costoUSD:rd(c.costoUSD,2),
+    di:c.di, traderPct:c.traderPct,
+    canales:JSON.parse(JSON.stringify(canales)),
+    date:new Date().toLocaleDateString('es-AR'),
+    link1688: document.getElementById('p-link-1688')?.value?.trim()||'',
+    linkML:   document.getElementById('p-link-ml')?.value?.trim()||'',
+    photos:   [...photoData],
+    currencyMode,
+  };
+  const idx=savedProducts.findIndex(p=>p.nombre===nombre);
+  if(idx>=0)savedProducts[idx]=prod;else savedProducts.push(prod);
+  localStorage.setItem('importapro-products',JSON.stringify(savedProducts));
+  populateSimProductSelect();
+  toast(`"${nombre}" guardado correctamente`);
+  switchTab('products');
+}
+
+function getApiKey(){ return localStorage.getItem('importapro-apikey')||''; }
+
+function saveApiKey(){
+  const key = document.getElementById('apikey-input').value.trim();
+  localStorage.setItem('importapro-apikey', key);
+  updateApiKeyStatus();
+}
+
+function updateApiKeyStatus(){
+  const key = getApiKey();
+  const el = document.getElementById('apikey-status');
+  if(!el) return;
+  if(key && key.startsWith('sk-ant-')){
+    el.textContent = '✓ Configurada';
+    el.style.color = 'var(--green)';
+  } else if(key){
+    el.textContent = '⚠ Formato inválido';
+    el.style.color = 'var(--amber)';
+  } else {
+    el.textContent = 'Sin configurar';
+    el.style.color = 'var(--text-3)';
+  }
+}
+
+function toggleApiKeyVisibility(){
+  const inp = document.getElementById('apikey-input');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function getCanalData(p, keyword) {
+  const ch = p.canales.find(c => c.nombre.toLowerCase().includes(keyword));
+  if (!ch || !ch.precio) return null;
+  const com = ch.precio * (ch.comision||0) / 100;
+  const gan = ch.precio - com - (ch.cuotas||0) - p.costoARS;
+  const margen = p.costoARS > 0 ? Math.round(gan / p.costoARS * 100) : 0;
+  return { precio: ch.precio, gan, margen };
+}
+
+function renderProducts(){
+  const list=document.getElementById('products-list');
+  const noEl=document.getElementById('no-products');
+  const cmp=document.getElementById('compare-section');
+  if(savedProducts.length===0){list.innerHTML='';noEl.style.display='flex';cmp.style.display='none';return;}
+  noEl.style.display='none';
+  list.innerHTML=savedProducts.map((p,i)=>{
+    const ml   = getCanalData(p,'mercado');
+    const tp   = getCanalData(p,'tienda');
+    const best = p.canales.reduce((a,b)=>(b.precio>a.precio?b:a),{precio:0});
+    const bestMargen = best.precio>0?Math.round((best.precio-p.costoARS)/p.costoARS*100):0;
+    const topBadge = bestMargen>=50?'green':bestMargen>=20?'amber':'red';
+
+    const chanRow = (label, data, color) => data
+      ? `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:var(--bg-3);border-radius:var(--radius)">
+          <div>
+            <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-3);margin-bottom:2px">${label}</div>
+            <div style="font-size:14px;font-weight:600;color:var(--text)">${ars(data.precio)}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:11px;color:var(--text-3);margin-bottom:2px">ganancia / u</div>
+            <div style="font-size:13px;font-weight:600;color:${color}">${ars(data.gan)}</div>
+            <span class="badge badge-${data.margen>=50?'green':data.margen>=20?'amber':'red'}" style="margin-top:3px">${data.margen}%</span>
+          </div>
+        </div>`
+      : `<div style="padding:9px 12px;background:var(--bg-3);border-radius:var(--radius);font-size:12px;color:var(--text-3)">${label} — sin precio cargado</div>`;
+
+    return `<div class="product-card" onclick="loadProduct(${i})">
+      <div class="product-card-header">
+        <div><div class="product-name">${p.nombre}</div><div class="product-date">${p.date} · ${p.qty} unidades · costo ${ars(p.costoARS)}</div></div>
+        <span class="badge badge-${topBadge}">${bestMargen}%</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
+        ${chanRow('Mercado Libre', ml, 'var(--green)')}
+        ${chanRow('Tienda propia', tp, 'var(--accent)')}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:10px;border-top:1px solid var(--border)">
+        <div class="product-metric"><div class="pm-label">FOB 1688</div><div class="pm-value">U$S ${p.fob}</div></div>
+        <div class="product-metric"><div class="pm-label">DI aplicado</div><div class="pm-value">${p.di}%</div></div>
+      </div>
+      <div class="product-actions" onclick="event.stopPropagation()">
+        ${p.link1688?`<a href="${p.link1688}" target="_blank" class="btn-outline" style="font-size:11.5px;padding:5px 10px;text-decoration:none">1688 ↗</a>`:''}
+        ${p.linkML?`<a href="${p.linkML}" target="_blank" class="btn-outline" style="font-size:11.5px;padding:5px 10px;text-decoration:none">ML ↗</a>`:''}
+        <button class="btn-outline" onclick="loadProduct(${i})" style="font-size:12px;padding:6px 12px">Editar</button>
+        <button class="del-btn" onclick="deleteProduct(${i})" style="padding:4px 8px">× Eliminar</button>
+      </div>
+      ${(p.photos&&(p.photos[0]||p.photos[1]))?`<div style="display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+        ${p.photos[0]?`<img src="${p.photos[0]}" style="width:80px;height:70px;object-fit:cover;border-radius:6px;border:1px solid var(--border)" title="Foto 1688">`:''}
+        ${p.photos[1]?`<img src="${p.photos[1]}" style="width:80px;height:70px;object-fit:cover;border-radius:6px;border:1px solid var(--border)" title="Foto ML">`:''}
+      </div>`:''}
+    </div>`;
+  }).join('');
+  if(savedProducts.length>=2){cmp.style.display='block';renderCompare();}else cmp.style.display='none';
+}
+
+function loadProduct(i){
+  const p=savedProducts[i];
+  document.getElementById('p-nombre').value=p.nombre;
+  document.getElementById('p-fob').value=p.fob;
+  document.getElementById('p-qty').value=p.qty;
+  document.getElementById('p-di').value=p.di;
+  if(p.traderPct!==undefined)document.getElementById('p-trader-pct').value=p.traderPct;
+  if(p.link1688!==undefined) document.getElementById('p-link-1688').value=p.link1688;
+  if(p.linkML!==undefined)   document.getElementById('p-link-ml').value=p.linkML;
+  // Restore photos
+  photoData=[null,null];
+  [0,1].forEach(idx=>{
+    const src=p.photos&&p.photos[idx];
+    if(src){
+      photoData[idx]=src;
+      document.getElementById(`photo-img-${idx}`).src=src;
+      document.getElementById(`photo-img-${idx}`).style.display='block';
+      document.getElementById(`photo-ph-${idx}`).style.display='none';
+      document.getElementById(`photo-del-${idx}`).style.display='flex';
+    } else { clearPhoto(idx); }
+  });
+  setCurrencyMode(p.currencyMode||'cny');
+  canales=JSON.parse(JSON.stringify(p.canales));
+  switchTab('calc');calc();
+}
+
+function deleteProduct(i){
+  if(simSelectedProduct===i) simSelectedProduct=null;
+  else if(simSelectedProduct>i) simSelectedProduct--;
+  savedProducts.splice(i,1);
+  localStorage.setItem('importapro-products',JSON.stringify(savedProducts));
+  populateSimProductSelect();
+  renderProducts();
+}
+
+function renderCompare(){
+  const rows=savedProducts.map(p=>{
+    const best=p.canales.reduce((a,b)=>(b.precio>a.precio?b:a),{precio:0,nombre:''});
+    const margen=best.precio>0?Math.round((best.precio-p.costoARS)/p.costoARS*100):0;
+    const badge=margen>=50?'green':margen>=20?'amber':'red';
+    return `<tr><td><strong>${p.nombre}</strong><br><span style="font-size:11px;color:var(--text-3)">${p.qty} u · DI ${p.di}%</span></td><td>${ars(p.costoARS)}</td><td>${ars(p.costoARS*p.qty)}</td><td>${ars(best.precio)}<br><span style="font-size:11px;color:var(--text-3)">${best.nombre}</span></td><td><span class="badge badge-${badge}">${margen}%</span></td></tr>`;
+  }).join('');
+  document.getElementById('compare-table').innerHTML=`<thead><tr><th>Producto</th><th>Costo/u</th><th>Costo total</th><th>Mejor precio</th><th>Margen</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+function renderNcmFrecuentes(){
+  document.getElementById('ncm-frecuentes').innerHTML=NCM_FRECUENTES.map(n=>
+    `<div class="ncm-row"><span class="ncm-desc">${n.code} — ${n.desc}</span><span class="badge badge-${n.badge}">DI ${n.di}%</span></div>`
+  ).join('');
+}
+
+// NCM knowledge base — cubre los productos más comunes de importación China → Argentina
+const NCM_DB = [
+  // Textiles y hogar
+  {keys:['alfombra','carpet','moqueta','tapete'],ncm:'5703.90',desc:'Alfombras de fibras sintéticas, tufted',di:20,iva:21,te:3,nota:'Aplica a alfombras con base antideslizante de goma o PVC. Si es principalmente goma ver 4016.91.'},
+  {keys:['alfombra goma','antideslizante','goma cocina','rubber mat'],ncm:'4016.91',desc:'Revestimientos de suelo de caucho vulcanizado',di:18,iva:21,te:3,nota:'Para alfombras con composición mayoritaria de goma/caucho.'},
+  {keys:['ropa cama','sabana','funda','almohada','pillow','bedsheet'],ncm:'6302.10',desc:'Ropa de cama de punto',di:18,iva:21,te:3,nota:'Sábanas, fundas y edredones.'},
+  {keys:['toalla','towel','terry'],ncm:'6302.60',desc:'Ropa de tocador de tejido de rizo algodón',di:18,iva:21,te:3,nota:'Toallas y paños de baño.'},
+  {keys:['ropa cocina','mantel','repasador','kitchen textile'],ncm:'6302.40',desc:'Ropa de mesa y cocina de algodón',di:18,iva:21,te:3,nota:''},
+  // Plásticos y hogar
+  {keys:['plastico hogar','organizador','caja plastico','contenedor','storage'],ncm:'3924.10',desc:'Vajilla y artículos de mesa de plástico',di:14,iva:21,te:3,nota:'Artículos de cocina y mesa.'},
+  {keys:['organizador plastico','caja organizadora','cajita','box organizer'],ncm:'3924.90',desc:'Artículos para el hogar de plástico',di:14,iva:21,te:3,nota:'Organizadores y contenedores domésticos.'},
+  // Electrónica
+  {keys:['notebook','laptop','computadora portatil','netbook'],ncm:'8471.30',desc:'Máquinas automáticas para tratamiento de la información, portátiles',di:0,iva:21,te:0,nota:'Exentas de DI bajo el régimen informático (Ley 26.692).'},
+  {keys:['auricular','auriculares','headphone','earphone','audifonos','cascos'],ncm:'8518.30',desc:'Auriculares, aunque estén combinados con micrófono',di:20,iva:21,te:3,nota:''},
+  {keys:['parlante','altavoz','speaker','bocina'],ncm:'8518.22',desc:'Altavoces múltiples montados en su caja',di:20,iva:21,te:3,nota:''},
+  {keys:['smartwatch','reloj inteligente','watch'],ncm:'9102.12',desc:'Relojes de pulsera eléctricos',di:20,iva:21,te:3,nota:''},
+  {keys:['cargador','charger','cable usb','cable carga'],ncm:'8544.42',desc:'Conductores eléctricos para tensión inferior a 80V',di:14,iva:21,te:3,nota:''},
+  {keys:['powerbank','bateria portatil','banco de energia'],ncm:'8507.60',desc:'Acumuladores eléctricos de iones de litio',di:14,iva:21,te:3,nota:''},
+  {keys:['lampara led','luz led','tira led','led light','bombilla'],ncm:'8539.50',desc:'Diodos emisores de luz (LED)',di:14,iva:21,te:3,nota:''},
+  {keys:['camara ip','camara seguridad','cctv','camara vigilancia'],ncm:'8525.80',desc:'Cámaras de televisión, cámaras digitales y videocámaras',di:20,iva:21,te:3,nota:''},
+  // Calzado
+  {keys:['zapatilla','calzado deportivo','sneaker','zapato goma','tenis'],ncm:'6404.11',desc:'Calzado deportivo con suela de caucho y parte superior textil',di:35,iva:21,te:3,nota:'Arancel alto. Verificar NCM exacto según material de la capellada.'},
+  {keys:['zapato cuero','calzado cuero','bota cuero','mocasin'],ncm:'6403.99',desc:'Calzado con suela de caucho y parte superior de cuero',di:35,iva:21,te:3,nota:''},
+  {keys:['ojotas','sandalia','chancleta','flip flop'],ncm:'6402.20',desc:'Calzado con suela y parte superior de caucho o plástico',di:35,iva:21,te:3,nota:''},
+  // Ropa
+  {keys:['remera','camiseta','t-shirt','polo'],ncm:'6109.10',desc:'T-shirts y camisetas de punto de algodón',di:35,iva:21,te:3,nota:''},
+  {keys:['sweater','buzo','pulover','campera','hoodie'],ncm:'6110.20',desc:'Jerseys, suéteres de algodón',di:35,iva:21,te:3,nota:''},
+  {keys:['pantalon','jean','denim','trouser'],ncm:'6203.42',desc:'Pantalones de algodón para hombres',di:35,iva:21,te:3,nota:''},
+  {keys:['vestido','dress','falda','skirt'],ncm:'6204.42',desc:'Vestidos de algodón para mujeres',di:35,iva:21,te:3,nota:''},
+  // Bolsos y accesorios
+  {keys:['mochila','backpack','bolso','cartera','bag'],ncm:'4202.92',desc:'Mochilas y bolsos de viaje de materias textiles',di:35,iva:21,te:3,nota:'Si es de cuero ver 4202.21.'},
+  // Juguetes
+  {keys:['juguete','toy','muñeca','peluche','puzzle','lego','bloques'],ncm:'9503.00',desc:'Triciclos, patinetes, coches de pedal y juguetes similares',di:20,iva:21,te:3,nota:'Amplia categoría. Verificar según tipo específico de juguete.'},
+  // Cocina y vajilla
+  {keys:['vajilla','plato','taza','bowl','porcelana','ceramica','mug'],ncm:'6911.10',desc:'Vajilla de porcelana o china',di:20,iva:21,te:3,nota:''},
+  {keys:['olla','cacerola','sarten','cookware','wok'],ncm:'7615.19',desc:'Artículos de uso doméstico de aluminio',di:14,iva:21,te:3,nota:'Si es de acero inoxidable ver 7323.93.'},
+  {keys:['cuchillo','tijera','utensilio cocina','knife','scissors'],ncm:'8211.92',desc:'Cuchillos de mesa de hoja cortante',di:14,iva:21,te:3,nota:''},
+  // Belleza y cuidado personal
+  {keys:['cosmetico','maquillaje','labial','lipstick','makeup','perfume'],ncm:'3304.10',desc:'Preparaciones para el maquillaje de los labios',di:20,iva:21,te:3,nota:''},
+  {keys:['secador pelo','plancha pelo','hair dryer','flat iron'],ncm:'8516.31',desc:'Secadores de cabello',di:14,iva:21,te:3,nota:''},
+  {keys:['depiladora','afeitadora','shaver','epilator'],ncm:'8510.20',desc:'Máquinas de afeitar eléctricas',di:14,iva:21,te:3,nota:''},
+  // Fitness
+  {keys:['pesa','mancuerna','dumbbell','kettlebell','gym'],ncm:'9506.91',desc:'Artículos y material para cultura física',di:0,iva:21,te:0,nota:'Equipamiento deportivo exento de DI.'},
+  {keys:['bicicleta','bike','cycling'],ncm:'8712.00',desc:'Bicicletas y demás velocípedos sin motor',di:0,iva:21,te:0,nota:''},
+  // Hogar inteligente
+  {keys:['foco inteligente','smart bulb','smart home','domótica'],ncm:'8536.50',desc:'Interruptores para una tensión inferior a 1000V',di:14,iva:21,te:3,nota:''},
+  {keys:['microondas','horno microondas','microwave'],ncm:'8516.50',desc:'Hornos de microondas',di:0,iva:21,te:0,nota:'Exento de DI.'},
+  {keys:['ventilador','fan','air cooler'],ncm:'8414.51',desc:'Ventiladores de mesa, piso o techo',di:14,iva:21,te:3,nota:''},
+  {keys:['heladera','refrigerador','fridge','freezer'],ncm:'8418.10',desc:'Combinaciones de refrigerador-congelador',di:14,iva:21,te:3,nota:''},
+  // Autos y accesorios
+  {keys:['auto a escala','auto juguete','auto radio control','rc car','modelo auto'],ncm:'9503.00',desc:'Juguetes con ruedas para montar niños / vehículos a escala',di:20,iva:21,te:3,nota:'Incluye autos de colección y radio control.'},
+  {keys:['accesorio auto','funda asiento','car cover','soporte celular auto'],ncm:'8708.99',desc:'Partes y accesorios de vehículos automóviles',di:14,iva:21,te:3,nota:''},
+];
+
+function renderNcmCard(obj, el, source){
+  const diB = obj.di>=25?'red':obj.di>=12?'amber':'green';
+  const alts = (obj.alternativas||obj.alts||[]).slice(0,3);
+  const altsHtml = alts.map(a=>`<div class="ncm-alt-row"><span style="color:var(--text-2)">${a.ncm} — ${a.desc||a.descripcion}</span><span class="badge badge-${a.di>=25?'red':a.di>=12?'amber':'green'}">DI ${a.di}%</span></div>`).join('');
+  const sourceBadge = source==='ai'
+    ? `<div style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--accent);background:var(--accent-dim);padding:3px 9px;border-radius:20px;margin-bottom:10px;font-weight:600">✦ Resultado IA</div>`
+    : `<div style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--green);background:var(--green-dim);padding:3px 9px;border-radius:20px;margin-bottom:10px;font-weight:600">◉ Base local</div>`;
+  el.innerHTML=`<div class="ncm-result-card">
+    ${sourceBadge}
+    <div class="ncm-main-code">${obj.ncm}</div>
+    <div style="color:var(--text-2);margin-bottom:8px;font-size:13.5px">${obj.desc||obj.descripcion}</div>
+    <div class="ncm-tags">
+      <span class="badge badge-${diB}">DI ${obj.di}%</span>
+      <span class="badge badge-amber">IVA ${obj.iva}%</span>
+      <span class="badge badge-green">TE ${obj.te}%</span>
+    </div>
+    <div style="font-size:12.5px;color:var(--text-2);margin-bottom:8px">${obj.nota||''}</div>
+    ${altsHtml?`<div class="ncm-alts"><div class="ncm-alt-label">Otras posibles clasificaciones</div>${altsHtml}</div>`:''}
+    <div class="warn-box">⚠ Verificá siempre en el SIM de AFIP o consultá con un despachante antes de operar.</div>
+    <button class="btn-primary" style="margin-top:14px" onclick="applyNcm(${obj.di},${obj.iva},${obj.te})">Aplicar a calculadora</button>
+  </div>`;
+}
+
+async function buscarNcm(){
+  const q = document.getElementById('ncm-query').value.trim();
+  if(!q) return;
+  const el = document.getElementById('ncm-result');
+  const qLow = q.toLowerCase();
+
+  // 1) Try local DB first
+  const scored = NCM_DB.map(entry=>{
+    const score = entry.keys.reduce((acc,k)=>{
+      if(qLow.includes(k)||k.includes(qLow)||qLow.split(' ').some(w=>w.length>3&&k.includes(w))) return acc+1;
+      return acc;
+    },0);
+    return{...entry,score};
+  }).filter(e=>e.score>0).sort((a,b)=>b.score-a.score);
+
+  if(scored.length>0){
+    const obj = scored[0];
+    obj.alts = scored.slice(1,4).map(a=>({ncm:a.ncm,desc:a.desc,di:a.di}));
+    renderNcmCard(obj, el, 'local');
+    return;
+  }
+
+  // 2) Fallback to Anthropic API
+  const apiKey = getApiKey();
+  if(!apiKey || !apiKey.startsWith('sk-ant-')){
+    el.innerHTML=`<div class="warn-box" style="margin-top:12px">
+      No se encontró "<strong>${q}</strong>" en la base local.<br><br>
+      Para búsqueda IA, ingresá tu API key de Anthropic en el campo del panel izquierdo.<br>
+      Podés obtenerla gratis en <a href="https://console.anthropic.com" target="_blank" style="color:var(--accent)">console.anthropic.com</a> → API Keys.
+    </div>`;
+    return;
+  }
+
+  el.innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:14px 0;color:var(--text-2);font-size:13px">
+    <div style="width:16px;height:16px;border:2px solid var(--accent);border-top-color:transparent;border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0"></div>
+    Consultando con IA para "<strong style="color:var(--text)">${q}</strong>"...
+  </div>`;
+
+  const prompt = `Soy importador argentino. Dame el NCM más probable para importar: "${q}". Respondé SOLO JSON sin markdown: {"ncm":"XXXX.XX","descripcion":"descripcion exacta NCM","di":20,"iva":21,"te":3,"nota":"aclaracion breve en español","alternativas":[{"ncm":"XXXX.XX","descripcion":"...","di":20}]}`;
+
+  try{
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body:JSON.stringify({
+        model:'claude-haiku-4-5-20251001',
+        max_tokens:600,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+
+    if(!res.ok) throw new Error('api_error');
+    const data = await res.json();
+    const text = data.content.map(i=>i.text||'').join('');
+    const obj  = JSON.parse(text.replace(/```json|```/g,'').trim());
+    // normalise field names
+    obj.desc = obj.descripcion || obj.desc || '';
+    obj.alts = (obj.alternativas||[]).map(a=>({ncm:a.ncm, desc:a.descripcion||a.desc||'', di:a.di}));
+    renderNcmCard(obj, el, 'ai');
+
+  } catch(err){
+    el.innerHTML=`<div class="warn-box" style="margin-top:12px">
+      Error al consultar la IA. Verificá que la API key sea válida y que tengas créditos disponibles en <a href="https://console.anthropic.com" target="_blank" style="color:var(--accent)">console.anthropic.com</a>.
+    </div>`;
+  }
+}
+
+function applyNcm(di,iva,te){document.getElementById('p-di').value=di;document.getElementById('p-iva-imp').value=iva;document.getElementById('p-te').value=te;switchTab('calc');calc();toast('Aranceles aplicados a la calculadora');}
+function openNcmFromCalc(){switchTab('ncm');document.getElementById('ncm-query').focus();}
+
+function simCalc(){
+  const costo=parseFloat(document.getElementById('sim-costo').value)||0;
+  const margenT=parseFloat(document.getElementById('sim-margen').value)||30;
+  const iva=parseFloat(document.getElementById('sim-iva').value)||21;
+  const iibb=parseFloat(document.getElementById('sim-iibb').value)||3;
+  const iigg=parseFloat(document.getElementById('sim-iigg').value)||35;
+  const channels=[{nombre:'Mercado Libre',comision:13},{nombre:'Tienda propia',comision:3},{nombre:'Instagram / WA',comision:0},{nombre:'Otro marketplace',comision:8}];
+  document.getElementById('sim-result').innerHTML=channels.map(ch=>{
+    const ivaF=1+iva/100;const comF=ch.comision/100;const iibbF=iibb/100;
+    const base=costo*(1+margenT/100/(1-iigg/100))/(1-comF-iibbF);
+    const precio=Math.round(base*ivaF);
+    const ganB=precio-costo-precio*comF-precio*iibbF-precio/ivaF*(iva/100);
+    const ganPost=ganB*(1-iigg/100);
+    const mgReal=costo>0?Math.round(ganPost/costo*100):0;
+    const badge=mgReal>=30?'green':mgReal>=10?'amber':'red';
+    return `<div class="sim-ch-row">
+      <span style="color:var(--text-2);font-weight:500">${ch.nombre}</span>
+      <div style="text-align:right">
+        <div class="sim-price">${ars(precio)}</div>
+        <div style="font-size:11.5px;margin-top:3px;display:flex;gap:8px;justify-content:flex-end;align-items:center">
+          <span class="badge badge-${badge}">${mgReal}% post-IIGG</span>
+          <span style="color:var(--text-3)">gan. ${ars(ganPost)}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  const varPct=[-30,-20,-10,0,10,20,30,50,80,100];
+  document.getElementById('sensibilidad-table').innerHTML=
+    `<div class="sens-row"><span>Variación del precio</span><span>Precio c/ IVA</span><span>Margen bruto (ML 13%)</span></div>`+
+    varPct.map(vp=>{
+      const pr=Math.round(costo*(1+vp/100)*(1+iva/100));
+      const gan=pr-costo-pr*0.13-pr*iibb/100-pr/(1+iva/100)*(iva/100);
+      const mg=costo>0?Math.round(gan/costo*100):0;
+      const b=mg>=50?'green':mg>=20?'amber':'red';
+      return `<div class="sens-row"><span style="color:var(--text-2)">${vp>=0?'+':''}${vp}% sobre costo</span><span style="font-weight:500">${ars(pr)}</span><span><span class="badge badge-${b}">${mg}%</span></span></div>`;
+    }).join('');
+}
+
+function exportarCSV(){
+  const c=calcCostos();const nombre=v('p-nombre')||'Producto';
+  const rows=[
+    ['Campo','USD','ARS'],['Nombre',nombre,''],['FOB unitario',c.fob,''],['Cantidad',c.qty,''],
+    ['Flete unitario',rd(c.fleteUnit,2),''],['Seguro unitario',rd(c.seguroUnit,3),''],
+    ['CIF unitario',rd(c.cif,2),''],
+    [`Comisión trader (${c.traderPct}%)`,rd(c.traderUnit,2),Math.round(c.traderUnit*c.tc)],
+    ['D.I.',rd(c.diUnit,2),Math.round(c.diUnit*c.tc)],
+    ['IVA importación',rd(c.ivaUnit,2),Math.round(c.ivaUnit*c.tc)],
+    ['Tasa estadística',rd(c.teUnit,2),Math.round(c.teUnit*c.tc)],
+    ['Aduana + transporte',rd(c.aduanaUnit,2),Math.round(c.aduanaUnit*c.tc)],
+    ['COSTO UNITARIO',rd(c.costoUSD,2),Math.round(c.costoARS)],[],
+    ['Canal','Precio ARS','Comisión %','Ganancia/u ARS','Margen %'],
+    ...canales.map(ch=>{const gan=ch.precio-ch.precio*ch.comision/100-c.costoARS;return[ch.nombre,ch.precio,ch.comision,Math.round(gan),c.costoARS>0?Math.round(gan/c.costoARS*100):0];})
+  ];
+  const blob=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  Object.assign(document.createElement('a'),{href:url,download:`importa-${nombre.replace(/\s+/g,'-')}-${new Date().toISOString().slice(0,10)}.csv`}).click();
+  URL.revokeObjectURL(url);toast('CSV exportado');
+}
+
+function v(id){return document.getElementById(id)?.value??'';}
+function ars(n){return '$'+Math.round(n).toLocaleString('es-AR');}
+function rd(n,dec=2){return parseFloat(n.toFixed(dec));}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2800);}
+</script>
+</body>
+</html>
